@@ -13,11 +13,13 @@ export default class Juice {
     this.master = null;
     this.muted = false;
     this.unlocked = false;
+    this.destroyed = false;
     this.lastShootSound = 0;
     this.lastNumberAt = 0;
   }
 
   unlock() {
+    if (this.destroyed) return;
     this.unlocked = true;
     this.ensureAudio();
   }
@@ -30,7 +32,7 @@ export default class Juice {
   }
 
   ensureAudio() {
-    if (!this.unlocked || this.muted) return;
+    if (this.destroyed || !this.unlocked || this.muted) return;
     if (!this.ctx) {
       const AudioCtor = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtor) return;
@@ -40,6 +42,33 @@ export default class Juice {
       this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
+  destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+    if (this.master) {
+      try {
+        this.master.disconnect();
+      } catch {
+        // Already disconnected.
+      }
+      this.master = null;
+    }
+
+    if (this.ctx) {
+      const ctx = this.ctx;
+      this.ctx = null;
+      if (ctx.state !== 'closed') {
+        try {
+          const closing = ctx.close();
+          if (closing && typeof closing.catch === 'function') closing.catch(() => {});
+        } catch {
+          // Context was already closing/closed.
+        }
+      }
+    }
   }
 
   tone(freq, duration, type = 'square', volume = 0.4, slideTo = null) {

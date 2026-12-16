@@ -101,6 +101,7 @@ export const UPGRADES = [
     stat: 'fireInterval',
     mode: 'mul',
     amount: 0.86,
+    min: 70,
     weight: 10,
   },
   {

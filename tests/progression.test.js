@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { xpForLevel, applyUpgrade, pickUpgrades } from '../src/systems/progression.js';
+import {
+  xpForLevel,
+  applyUpgrade,
+  upgradeAvailable,
+  pickUpgrades,
+} from '../src/systems/progression.js';
 import { UPGRADES } from '../src/config.js';
 
 test('xpForLevel requires more experience for each new level', () => {
@@ -32,6 +37,22 @@ test('applyUpgrade multiplies a stat and clamps it at the upgrade max', () => {
 
   assert.equal(next.critChance, 0.6);
   assert.equal(base.critChance, 0.58);
+});
+
+test('applyUpgrade clamps a multiplier upgrade at its minimum', () => {
+  const rapid = UPGRADES.find((u) => u.id === 'firerate');
+
+  assert.equal(applyUpgrade({ fireInterval: 80 }, rapid).fireInterval, 70);
+  assert.equal(applyUpgrade({ fireInterval: 260 }, rapid).fireInterval, 260 * 0.86);
+});
+
+test('upgradeAvailable respects max caps', () => {
+  const crit = UPGRADES.find((u) => u.id === 'crit');
+  const damage = UPGRADES.find((u) => u.id === 'damage');
+
+  assert.equal(upgradeAvailable({ critChance: 0.55 }, crit), true);
+  assert.equal(upgradeAvailable({ critChance: 0.6 }, crit), false);
+  assert.equal(upgradeAvailable({ bulletDamage: 12 }, damage), true);
 });
 
 test('pickUpgrades returns the requested number of distinct upgrades', () => {

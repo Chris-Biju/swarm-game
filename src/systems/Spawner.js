@@ -12,19 +12,20 @@ import Enemy from '../entities/Enemy.js';
 export default class Spawner {
   constructor(scene) {
     this.scene = scene;
-    this.startTime = scene.time.now;
+    this.elapsedMs = 0;
     this.lastSpawn = 0;
     this.wave = 1;
     this.enabled = true;
   }
 
   get elapsed() {
-    return (this.scene.time.now - this.startTime) / 1000;
+    return this.elapsedMs / 1000;
   }
 
   update(time, delta) {
     if (!this.enabled) return;
 
+    this.elapsedMs += delta;
     const elapsed = this.elapsed;
     const wave = waveNumber(elapsed);
     if (wave !== this.wave) {
@@ -33,9 +34,9 @@ export default class Spawner {
     }
 
     const interval = spawnInterval(elapsed);
-    if (time - this.lastSpawn < interval) return;
+    if (this.elapsedMs - this.lastSpawn < interval) return;
 
-    this.lastSpawn = time;
+    this.lastSpawn = this.elapsedMs;
     if (this.scene.enemies.countActive(true) < SPAWN.maxEnemies) {
       this.spawnOne(elapsed);
     }

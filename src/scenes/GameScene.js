@@ -29,7 +29,7 @@ export default class GameScene extends Phaser.Scene {
     this.score = 0;
     this.kills = 0;
     this.lastFire = 0;
-    this.startTime = this.time.now;
+    this.playTime = 0;
     this._restartHandler = null;
     this.pointerActive = false;
 
@@ -89,6 +89,7 @@ export default class GameScene extends Phaser.Scene {
       this.events.off('wave', this.onWave, this);
       this.input.keyboard.off('keydown-R', this._onRestartKey);
       this.input.keyboard.off('keydown-M', this._onMuteKey);
+      this.juice.destroy();
     });
 
     this.hud.update(this.hudState());
@@ -117,7 +118,7 @@ export default class GameScene extends Phaser.Scene {
       xpNeeded: this.xpNeeded,
       score: this.score,
       wave: this.spawner ? this.spawner.wave : 1,
-      elapsed: (this.time.now - this.startTime) / 1000,
+      elapsed: this.playTime / 1000,
       stats: this.player.stats,
     };
   }
@@ -140,24 +141,28 @@ export default class GameScene extends Phaser.Scene {
   update(time, delta) {
     if (this.gameOver) return;
 
+    // Active play time only: pause (upgrade overlay) must not age gameplay timers.
+    this.playTime += delta;
+    const now = this.playTime;
+
     const pointer = this.input.activePointer;
     const dir = this.readMoveVector();
     const aim = this.pointerActive
       ? { x: pointer.worldX, y: pointer.worldY }
       : { x: this.player.x + 100, y: this.player.y };
-    this.player.update(time, delta, { dir, pointer: aim });
+    this.player.update(now, delta, { dir, pointer: aim });
 
     for (const enemy of [...this.enemies.getChildren()]) {
       if (enemy.active) enemy.update(time, delta, this.player);
     }
 
-    this.updateBullets(time);
-    this.updatePickups(time);
+    this.updateBullets(now);
+    this.updatePickups(now);
     this.spawner.update(time, delta);
 
-    if (time - this.lastFire >= this.player.stats.fireInterval) {
-      this.fire(time);
-      this.lastFire = time;
+    if (now - this.lastFire >= this.player.stats.fireInterval) {
+      this.fire(now);
+      this.lastFire = now;
     }
 
     this.hud.update(this.hudState());
@@ -260,7 +265,7 @@ export default class GameScene extends Phaser.Scene {
     orb.setDepth(8);
     orb.setData('kind', kind);
     orb.setData('value', value);
-    orb.setData('bornAt', this.time.now);
+    orb.setData('bornAt', this.playTime);
     orb.body.setCircle(kind === 'health' ? 8 : 7, kind === 'health' ? 3 : 1, kind === 'health' ? 3 : 1);
     orb.setDrag(260, 260);
 
@@ -318,7 +323,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   openUpgrade() {
-    if (this.upgrading || this.gameOver) return;
+    if (this.upgrading || this.gameOver || this.pendingLevelUps <= 0) return;
     this.upgrading = true;
 
     const available = UPGRADES.filter((u) => upgradeAvailable(this.player.stats, u));
@@ -352,7 +357,7 @@ export default class GameScene extends Phaser.Scene {
 
   onEnemyTouchesPlayer(player, enemy) {
     if (this.gameOver) return;
-    const now = this.time.now;
+    const now = this.playTime;
     if (now < player.invulnUntil) return;
 
     player.invulnUntil = now + PLAYER.iFrameMs;

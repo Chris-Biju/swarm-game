@@ -27,7 +27,7 @@ Open the URL Vite prints (default `http://localhost:5173`).
 - Killing enemies drops **XP orbs** that drift toward you and are yanked in faster by your magnet radius. Fill the XP bar to level up.
 - Leveling up pauses the action and offers **three upgrade cards** drawn from a weighted pool: bullet damage, fire rate, split shot (+1 projectile), piercing rounds, move speed, acceleration, bullet speed, bullet size, magnet range, crit chance, and max HP.
 - A **wave** ticks over every 30 seconds. Spawn rate ramps up, enemies get tougher and faster, and later waves mix in more Swifts and Brutes.
-- Health pickups occasionally drop when you are hurt. Contact damage has brief invulnerability frames with a blink.
+- Kills have a small chance (6%) to drop a health pickup while you are below max HP. Contact damage has brief invulnerability frames with a blink.
 
 ## Project layout
 

@@ -9,6 +9,9 @@ const config = {
   width: WORLD.width,
   height: WORLD.height,
   backgroundColor: '#070a12',
+  // All audio is custom WebAudio in Juice; this stops Phaser creating its own
+  // AudioContext before a user gesture.
+  audio: { noAudio: true },
   physics: {
     default: 'arcade',
     arcade: {
