@@ -8,6 +8,7 @@ import {
   chooseEnemyType,
   waveNumber,
 } from '../src/systems/waves.js';
+import { SPAWN } from '../src/config.js';
 
 test('spawnPoint places enemies just outside each arena edge', () => {
   const W = 1280;
@@ -22,10 +23,10 @@ test('spawnPoint places enemies just outside each arena edge', () => {
 });
 
 test('spawnInterval ramps down over time and never drops below the floor', () => {
-  assert.equal(spawnInterval(0), 900);
+  assert.equal(spawnInterval(0), SPAWN.baseInterval);
   assert.ok(spawnInterval(30) < spawnInterval(0));
   assert.ok(spawnInterval(60) < spawnInterval(30));
-  assert.equal(spawnInterval(10_000), 120);
+  assert.equal(spawnInterval(10_000), SPAWN.minInterval);
 });
 
 test('difficulty multipliers start at 1 and climb with elapsed time', () => {

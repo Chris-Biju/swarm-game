@@ -31,7 +31,7 @@ export const PLAYER = {
     pierce: 0,
     projectiles: 1,
     spread: 0.055,
-    xpMagnet: 130,
+    xpMagnet: 200,
     critChance: 0.05,
     critMultiplier: 2,
   },
@@ -41,7 +41,7 @@ export const ENEMIES = {
   grunt: {
     name: 'Grunt',
     hp: 22,
-    speed: 62,
+    speed: 70,
     radius: 15,
     damage: 10,
     xp: 4,
@@ -51,7 +51,7 @@ export const ENEMIES = {
   swift: {
     name: 'Swift',
     hp: 12,
-    speed: 122,
+    speed: 138,
     radius: 11,
     damage: 7,
     xp: 3,
@@ -61,7 +61,7 @@ export const ENEMIES = {
   brute: {
     name: 'Brute',
     hp: 95,
-    speed: 44,
+    speed: 50,
     radius: 27,
     damage: 20,
     xp: 12,
@@ -72,9 +72,9 @@ export const ENEMIES = {
 
 export const SPAWN = {
   margin: 70,
-  baseInterval: 900,
-  minInterval: 120,
-  rampPerSecond: 6,
+  baseInterval: 520,
+  minInterval: 90,
+  rampPerSecond: 4.2,
   waveSeconds: 30,
   maxEnemies: 180,
 };
